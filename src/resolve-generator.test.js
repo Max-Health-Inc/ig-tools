@@ -50,6 +50,26 @@ describe('resolveGenerator', () => {
     await assert.rejects(result, NoUsableGeneratorError)
   })
 
+  it('keeps a pinned release that qualifies, so a build and its release plan name the same generator', async () => {
+    const { result } = resolve([healthy('1.6.13'), healthy('1.6.14')], { pinnedVersion: '1.6.13' })
+    assert.equal((await result).version, '1.6.13')
+  })
+
+  it('refuses a pinned release that does not qualify', async () => {
+    const { result } = resolve([healthy('1.6.4'), healthy('1.6.14')], { pinnedVersion: '1.6.4', deprecated: { '1.6.4': 'broken' } })
+    await assert.rejects(result, NoUsableGeneratorError)
+  })
+
+  it('reads the pin from BABELFHIR_VERSION', async () => {
+    process.env.BABELFHIR_VERSION = '1.6.13'
+    try {
+      const { result } = resolve([healthy('1.6.13'), healthy('1.6.14')])
+      assert.equal((await result).version, '1.6.13')
+    } finally {
+      delete process.env.BABELFHIR_VERSION
+    }
+  })
+
   it('fails closed when every candidate is deprecated', async () => {
     const { result } = resolve([healthy('1.6.4')], { deprecated: { '1.6.4': 'broken' } })
     await assert.rejects(result, /deprecated: 1\.6\.4/)
