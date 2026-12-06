@@ -149,6 +149,7 @@ export async function resolveGenerator(options = {}) {
   const deprecationOf = options.deprecationOf ?? npmDeprecation
   const log = options.log ?? (() => undefined)
   const rules = { minSupported: options.minSupported ?? null, minValidation: options.minValidation ?? null }
+  const pinned = options.pinnedVersion ?? (process.env.BABELFHIR_VERSION?.trim() || null)
 
   log(`score floor: ${rules.minValidation === null ? 'disabled' : `${rules.minValidation}%`}`)
   const res = await fetchFn(historyUrl, { headers: { 'cache-control': 'no-cache', ...source.headers } })
@@ -163,7 +164,7 @@ export async function resolveGenerator(options = {}) {
   const skipped = []
   const candidates = []
   for (const entry of entries) {
-    const reason = disqualification(entry, rules)
+    const reason = pinned !== null && entry.version !== pinned ? `not the pinned ${pinned}` : disqualification(entry, rules)
     if (reason) {
       skipped.push({ version: String(entry.version ?? '(no version)'), reason })
       log(`  skip ${entry.version ?? '(no version)'}: ${reason}`)
@@ -173,7 +174,7 @@ export async function resolveGenerator(options = {}) {
   }
   if (candidates.length === 0) {
     throw new NoUsableGeneratorError(
-      `No ${packageName} release has a usable stable parity result (checked ${entries.length} entries at ${historyUrl}). ` +
+      `No ${packageName} release${pinned === null ? '' : ` pinned as ${pinned}`} has a usable stable parity result (checked ${entries.length} entries at ${historyUrl}). ` +
         'Refusing to fall back to the newest release, which has not been through parity. ' +
         'Fix: run the "Pipeline Parity Test" workflow on BabelFHIR-TS main to record a result.',
     )

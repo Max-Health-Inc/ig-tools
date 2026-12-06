@@ -1,6 +1,6 @@
 {
   "name": "@max-health-inc/ig-tools",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Build tooling for the org's FHIR IG packages: resolve the BabelFHIR-TS release that passed parity, compile an IG into a typed package, and decide its release version.",
   "type": "module",
   "repository": {

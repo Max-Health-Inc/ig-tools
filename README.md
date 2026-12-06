@@ -29,7 +29,9 @@ public report. `PARITY_HISTORY_URL` overrides both.
 
 Options: `packageName` (default `@babelfhir-ts/codegen`, the org's generator on GitHub Packages: map
 the `@babelfhir-ts` scope to `https://npm.pkg.github.com` with a token that can read it), `minSupported`, `minValidation` (a floor on the
-lowest per-validator validation score, off by default), `historyUrl` (default `PARITY_HISTORY_URL`,
+lowest per-validator validation score, off by default), `pinnedVersion` (default `BABELFHIR_VERSION`,
+which publish-ig.yml sets once per run, so the build and its release plan name the same generator;
+a pinned release is still checked and fails closed when it does not qualify), `historyUrl` (default `PARITY_HISTORY_URL`,
 else BabelFHIR-TS's history-stable.json), and injectable `fetch` / `publishedVersions` /
 `deprecationOf` for tests.
 

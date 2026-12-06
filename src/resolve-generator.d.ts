@@ -36,6 +36,8 @@ export interface ResolveGeneratorOptions {
   minSupported?: string | null
   /** Optional floor (percent) on the lowest per-validator `validation` score. */
   minValidation?: number | null
+  /** Accept only this release, still checked like any other. Default: `BABELFHIR_VERSION`, which publish-ig.yml sets. */
+  pinnedVersion?: string | null
   fetch?: typeof globalThis.fetch
   /** Default: `npm view <package> versions --json`. */
   publishedVersions?: (packageName: string) => Set<string> | Promise<Set<string>>
